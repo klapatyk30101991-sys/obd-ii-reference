@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Справочник OBD-II</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#eef6fa;font:17px/1.6 system-ui}main{max-width:720px;margin:auto;padding:clamp(24px,6vw,64px) 24px}h1{font-size:clamp(34px,7vw,56px);line-height:1.05;letter-spacing:-.05em;margin:0}p{color:#b9c9d3}form{display:flex;gap:10px;margin-top:8px}input,button{font:inherit;border-radius:8px;padding:10px 14px}input{min-width:0;flex:1;background:#1a2934;color:white;border:1px solid #728596;text-transform:uppercase}button{cursor:pointer;background:#a5f2d0;color:#14251e;border:0;font-weight:650}button.example{background:#263a48;color:#e4f8ff;padding:4px 10px;margin:6px 6px 0 0}:focus-visible{outline:3px solid #fedb83;outline-offset:3px}article:not(:empty){background:#1a2934;border-left:4px solid #a5f2d0;padding:16px 20px;margin-top:24px;border-radius:8px}h2,h3{line-height:1.25}h2{margin-top:0}footer{margin-top:25px;color:#b9c9d3;font-size:.9rem}
+</style>
+<main>
+<h1>Справочник OBD-II</h1>
+<p>Введите код со сканера, чтобы узнать его значение и с чего начать проверку.</p>
+<label for="code">Код ошибки</label>
+<form id="search"><input id="code" placeholder="Например, P0300" autocomplete="off" spellcheck="false" maxlength="24"><button>Найти</button></form>
+<div id="examples" aria-label="Примеры кодов"></div>
+<article id="result" aria-live="polite"></article>
+<footer>Код показывает, что зарегистрировал блок управления. Для поиска причины нужны данные автомобиля, стоп-кадр и измерения. Для кодов производителя проверьте документацию по модели, году и двигателю.</footer>
+</main>
+<script type="module">
+import { lookup } from './codes.js';
+const input = document.querySelector('#code');
+const result = document.querySelector('#result');
+function add(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  result.append(element);
+}
+function show() {
+  result.replaceChildren();
+  const match = lookup(input.value);
+  if (match.error) {
+    add('p', match.error);
+    return;
+  }
+  const [title, causes, checks] = match.details;
+  add('h2', match.code + ' · ' + title);
+  add('h3', 'Возможные причины');
+  add('p', causes);
+  add('h3', 'С чего начать');
+  add('p', checks);
+}
+document.querySelector('#search').addEventListener('submit', event => {
+  event.preventDefault();
+  show();
+});
+for (const code of ['P0300', 'P0171', 'P0420', 'U0100']) {
+  const button = document.createElement('button');
+  button.className = 'example';
+  button.textContent = code;
+  button.addEventListener('click', () => {
+    input.value = code;
+    show();
+  });
+  document.querySelector('#examples').append(button);
+}
+</script>
+</html>
+
